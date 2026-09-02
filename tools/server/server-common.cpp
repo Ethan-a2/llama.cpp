@@ -1584,6 +1584,9 @@ json oaicompat_chat_params_parse(
             if (response_format.contains("schema") || json_schema.empty()) {
                 json_schema = json_value(response_format, "schema", json::object());
             }
+            if (json_schema.is_null() || json_schema.empty()) {
+                json_schema = {{"type", "object"}};
+            }
         } else if (response_type == "json_schema") {
             if (response_format.contains("json_schema")) {
                 auto schema_wrapper = json_value(response_format, "json_schema", json::object());
