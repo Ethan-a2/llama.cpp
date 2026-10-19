@@ -3325,6 +3325,17 @@ static bool ggml_backend_hexagon_device_supports_op(ggml_backend_dev_t dev, cons
                 supp = false;
             }
         }
+        // Binary kernels require flat inputs; eligible float weights can use tiled storage.
+        // Support checks run before allocation. This guard also rejects some flat leaf inputs.
+        if (supp && (op->op == GGML_OP_ADD || op->op == GGML_OP_SUB || op->op == GGML_OP_MUL || op->op == GGML_OP_DIV)) {
+            for (const auto * src : {op->src[0], op->src[1]}) {
+                if (src->op == GGML_OP_NONE &&
+                    (src->type == GGML_TYPE_F32 || src->type == GGML_TYPE_F16) &&
+                    htp_is_tiled_weight_tensor(src)) {
+                    supp = false;
+                }
+            }
+        }
         if (supp) {
             supp = htp_kparams_check(sess, op);
         }
